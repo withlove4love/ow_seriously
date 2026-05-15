@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>FOR ROSTYA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kelly+Slab&display=swap" rel="stylesheet">
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: 'Kelly Slab', serif; }
+        canvas { display: block; }
+        
+        .ui {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 10; border: 1px solid rgba(255, 45, 85, 0.4); 
+            width: 300px; padding: 20px; box-sizing: border-box;
+            background: rgba(0,0,0,0.9); transition: opacity 0.5s;
+        }
+        .ui-line { height: 1px; background: rgba(255, 45, 85, 0.3); margin: 12px 0; }
+        
+        button {
+            background: #ff2d55; border: none; color: #fff;
+            width: 100%; padding: 12px; cursor: pointer; text-transform: uppercase;
+            font-family: 'Kelly Slab', serif; font-weight: bold; font-size: 16px; 
+            display: block; letter-spacing: 2px; transition: 0.3s;
+        }
+        button:hover { background: #ff1e50; box-shadow: 0 0 20px #ff2d55; }
+    </style>
+</head>
+<body>
+    <div class="ui" id="ui">
+        <div style="text-align: left; font-size: 13px; color: #ff2d55;">
+            [system] Initializing heart.PROTOCOL_v2.0<br>
+            status [ FOR ROSTYA: READY ]
+        </div>
+        <div class="ui-line"></div>
+        <div style="text-align: left; font-size: 13px; color: rgba(255,255,255,0.7); margin-bottom: 15px;">
+            > One encrypted package found for you.
+        </div>
+        <button onclick="start()">DECRYPT MESSAGE</button>
+    </div>
+
+    <canvas id="c"></canvas>
+
+<script>
+    const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+    let w, h, particles = [], isDecrypted = false, time = 0;
+    let finalFade = 0;
+    let showFinalText = false;
+
+    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    window.onresize = resize;
+    resize();
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * w;
+            this.y = Math.random() * h;
+            this.angle = Math.random() * Math.PI * 2;
+            this.size = Math.random() * 2 + 2;
+            this.ease = 0.02 + Math.random() * 0.03; 
+            this.vAngle = (Math.random() - 0.5) * 0.06;
+        }
+
+        update() {
+            if (isDecrypted) {
+                this.angle += this.vAngle;
+                const pulse = 1 + Math.sin(time * 0.08) * 0.1;
+                const scale = (Math.min(w, h) / 38) * pulse;
+                const tx = w / 2 + (16 * Math.pow(Math.sin(this.angle), 3)) * scale;
+                const ty = h / 2 - (13 * Math.cos(this.angle) - 5 * Math.cos(2*this.angle) - 2 * Math.cos(3*this.angle) - Math.cos(4*this.angle)) * scale;
+                this.x += (tx - this.x) * this.ease;
+                this.y += (ty - this.y) * this.ease;
+            } else {
+                this.x += Math.cos(this.angle) * 0.2;
+                this.y += Math.sin(this.angle) * 0.2;
+            }
+        }
+
+        draw() {
+            ctx.fillStyle = isDecrypted ? `rgb(255, 30, 80)` : `rgba(255, 45, 85, 0.3)`;
+            ctx.font = `bold ${this.size}px Arial`;
+            ctx.fillText("I love you", this.x, this.y);
+        }
+    }
+
+    function create() { for(let i=0; i<1500; i++) particles.push(new Particle()); }
+    
+    function start() { 
+        isDecrypted = true; 
+        document.getElementById('ui').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('ui').style.display = 'none';
+        }, 500);
+        setTimeout(() => { showFinalText = true; }, 4500);
+    }
+    
+    function loop() {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)'; 
+        ctx.fillRect(0, 0, w, h);
+        if (isDecrypted) ctx.globalCompositeOperation = 'lighter';
+        time++;
+        particles.forEach(p => { p.update(); p.draw(); });
+
+        if (showFinalText) {
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (finalFade < 1) finalFade += 0.015;
+            ctx.fillStyle = `rgba(255, 255, 255, ${finalFade})`;
+            ctx.shadowBlur = 25;
+            ctx.shadowColor = '#ff2d55';
+            ctx.font = `bold ${Math.min(w, h) / 11}px 'Kelly Slab'`;
+            ctx.fillText("I love you", w / 2, h / 2);
+            ctx.restore();
+        }
+        requestAnimationFrame(loop);
+    }
+    create();
+    loop();
+</script>
+</body>
+</html>
